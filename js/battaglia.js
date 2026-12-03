@@ -352,6 +352,7 @@ function atterra() {
   B.fine = G.tempo + FASI_TEMPESTA[0].a; B.annunciata = false; B.prossimaCassa = G.tempo + 25;
   suona('corpo_cade', { gain: 0.6, rate: 1.3 });
   colpoInizio();
+  if (typeof PadEventi !== 'undefined') PadEventi.atterra();
   let vicino = null;
   for (const L of Object.values(LUOGHI)) { const d = Math.hypot(L.x - G.x, L.z - G.z); if (!vicino || d < vicino.d) vicino = { L, d }; }
   const dove = vicino.d < 20 ? vicino.L.nome : `${metri(vicino.d)} da ${vicino.L.nome}`;
@@ -699,6 +700,7 @@ function aggiornaBot(b, dt) {
       b.prossimoPasso = G.tempo + (v > 3.5 ? 0.3 : b.cauto ? 0.6 : 0.4) * caso(0.9, 1.12);
       const P = passoSulTerreno(v > 3.5 ? `corsa${casoInt(1, 6)}` : `io_passo${casoInt(1, 4)}`, b.x, b.z, b.livello, { gain: b.cauto ? 1.3 : 2.4, rate: caso(0.93, 1.07) });
       suonoBot(b, P.nome, P.opz);
+      if (typeof PadEventi !== 'undefined' && dIo < 9) PadEventi.passoNemico(b.x, b.z);
       // chi cammina su muri e rampe fa passi di legno: si capisce che è in alto
       if (P.legno) suonoBot(b, 'legno_colpito', { gain: 0.55, rate: caso(1.5, 1.8) });
     }
@@ -845,6 +847,7 @@ function battagliaColpito(b, danno, testa, ritardo, esplosivo) {
   // conferma del colpo, subito, al centro: tic, oppure "ding" se è alla testa
   suona(testa ? 'testa_marker' : 'colpito_marker', { gain: 0.7 });
   if (typeof vibra === 'function') vibra(testa ? 35 : 15);
+  if (typeof PadEventi !== 'undefined' && true) PadEventi.aSegno(testa);
   b.ultimoSuono = G.tempo; b.udito = true;
   b.stordito = Math.max(b.stordito, 0.25);
   if (testa) B.colpoTestaT = G.tempo;
@@ -930,6 +933,7 @@ function annunciaEliminazione(vittima, da) {
   if (da === 'io') {
     B.eliminazioni++; const s = squadreVive().size;
     B.serieK = G.tempo - (B.ultimaKillT ?? -99) < 8 ? (B.serieK || 1) + 1 : 1; B.ultimaKillT = G.tempo;
+    if (typeof PadEventi !== 'undefined') PadEventi.eliminazione();
     if (B.serieK >= 4) annuncio('inarrestabile', 'Inarrestabile!', 2);
     else if (B.serieK === 3) annuncio('tripla', 'Tripla eliminazione!', 2);
     else if (B.serieK === 2) annuncio('doppia', 'Doppia eliminazione!', 2);
@@ -1117,6 +1121,7 @@ function bevePozione() {
   if (G.scudo >= 100) { parla('Giubbotto pieno.', 1); return; }
   G.inventario.pozioni--;
   G.occupatoFino = G.tempo + 2;   // mentre monto la piastra sono scoperto
+  if (typeof PadEventi !== 'undefined') PadEventi.cura();
   parla('Piastra.', 1);
   suona('raccogli', { gain: 0.5, rate: 0.8 });
   pianifica(2, () => { G.scudo = Math.min(100, G.scudo + 50); suona('scudo_su', { gain: 0.6 }); parla(`giubbotto ${G.scudo}`, 1); });
@@ -1194,6 +1199,7 @@ function costruisciRapido(tipo) {
   G.costruzioni.push(c);
   if (D.attivo) duelloInvia({ t: 'costruzione', c2: c });
   suonaInPunto('legno_colpito', x, z, { gain: 0.9, rate: tipo === 'rampa' ? 1.15 : 1.45, y: liv * 2.5 - liv * 2.5 });
+  if (typeof PadEventi !== 'undefined') PadEventi.costruisci();
   B.ultimaCostruzione = G.tempo;
   return true;
 }
@@ -1504,6 +1510,7 @@ function sequenzaGranataBot(b, gx, gz) {
   pianifica(3.0, () => esplosioneBot(gx, gz, b));
 }
 function esplosioneBot(x, z, autore) {
+  if (typeof PadEventi !== 'undefined') PadEventi.esplosione(x, z);
   suonaInPunto('esplosione', x, z, { gain: 1.6, riverbero: 1.2, ref: 4 });
   G.effetti.esplosioni.push({ x, z, t: 0 });
   const raggio = 7;

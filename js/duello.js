@@ -549,6 +549,7 @@ function duelloApriCassa() {
   const tempoApertura = G.modalita === 'battaglia' ? 0.7 : 1.2;
   G.occupatoFino = G.tempo + tempoApertura;   // mentre apro sono vulnerabile
   suona('raccogli', { gain: 0.7 });
+  if (typeof PadEventi !== 'undefined') PadEventi.cassa();
   pianifica(tempoApertura, () => {
     const c = vicina.c;
     if (!D.casse.includes(c)) { parla('Già presa.', 1); return; }

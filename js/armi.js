@@ -97,10 +97,11 @@ function aggiornaArmi() {
 function tentaSparo() {
   const A = G.arsenale, def = armaDef(), st = armaStato();
   if (!puoAgire() || A.ricarica || G.tempo < A.prossimoColpo) return;
-  if (def.mischia) { A.prossimoColpo = G.tempo + def.cadenza; colpoDiPiccone(def); return; }
+  if (def.mischia) { A.prossimoColpo = G.tempo + def.cadenza; colpoDiPiccone(def); if (typeof PadEventi !== 'undefined') PadEventi.sparo('piccone'); return; }
   if (def.razzo) { lanciaRazzo(def, st); return; }
   if (!st.camera) {
     suona('grilletto_vuoto', { gain: 0.8 });
+    if (typeof PadEventi !== 'undefined') PadEventi.vuoto();
     A.prossimoColpo = G.tempo + 0.25; A.grilletto = false;
     return;
   }
@@ -108,6 +109,7 @@ function tentaSparo() {
   A.prossimoColpo = G.tempo + def.cadenza;
   if (def.tipoRicarica === 'caricatore' && st.caricatore > 0) { st.caricatore--; st.camera = 1; }
   suonoSparo(def, st);
+  if (typeof PadEventi !== 'undefined') PadEventi.sparo(A.corrente, A.raffica || 0);
   G.effetti.lampo = st.silenziatore ? 0.4 : 1;
   // bossolo espulso a destra
   if (def.tipoRicarica === 'caricatore') suonaVicino('bossolo', 0.9, 0.2, -1.3, { quando: caso(0.35, 0.5), gain: 0.4, rate: caso(0.9, 1.1) });
@@ -209,10 +211,10 @@ function pompa() {
   if (!A.pompaDaFare || !st) return;
   A.pompaDaFare = false;
   A.prossimoColpo = Math.max(A.prossimoColpo, G.tempo + 0.42);
-  suona('pompa_indietro', { gain: 0.9 });
+  suona('pompa_indietro', { gain: 0.9 }); typeof PadEventi !== 'undefined' && PadEventi.ricaricaFase(true);
   suonaVicino('bossolo', 0.9, 0.1, -1.3, { quando: 0.35, gain: 0.35, rate: 0.7 });
   pianifica(0.2, () => {
-    suona('pompa_avanti', { gain: 0.9 });
+    suona('pompa_avanti', { gain: 0.9 }); typeof PadEventi !== 'undefined' && PadEventi.ricaricaFase(true);
     if (st.caricatore > 0) { st.caricatore--; st.camera = 1; }
   }, 'pompa');
 }
@@ -231,16 +233,16 @@ function ricarica() {
   const vuota = st.camera === 0, T = def.tempi, F = def.fasi;
   // i colpi rimasti nel caricatore sganciato tornano in riserva (lo raccolgo dopo)
   G.arsenale.riserva[def.munizione] += st.caricatore; st.caricatore = 0;
-  suona(F.sgancio, { gain: 0.9 }); G.effetti.fase = 'SGANCIO';
+  suona(F.sgancio, { gain: 0.9 }); G.effetti.fase = 'SGANCIO'; typeof PadEventi !== 'undefined' && PadEventi.ricaricaFase(false);
   pianifica(T.caduta, () => suonaVicino(F.caduta, 0.25, 0.35, -1.3, { gain: 0.7 }), 'ricarica');
   pianifica(T.inserimento, () => {
-    suona(F.inserimento, { gain: 0.9 }); G.effetti.fase = 'INSERIMENTO';
+    suona(F.inserimento, { gain: 0.9 }); G.effetti.fase = 'INSERIMENTO'; typeof PadEventi !== 'undefined' && PadEventi.ricaricaFase(true);
     const presi = Math.min(def.capacita, G.arsenale.riserva[def.munizione]);
     G.arsenale.riserva[def.munizione] -= presi;
     st.caricatore = presi;
   }, 'ricarica');
   if (vuota) {
-    pianifica(T.carrello, () => { suona(F.carrello, { gain: 0.9 }); G.effetti.fase = 'CARRELLO'; }, 'ricarica');
+    pianifica(T.carrello, () => { suona(F.carrello, { gain: 0.9 }); G.effetti.fase = 'CARRELLO'; typeof PadEventi !== 'undefined' && PadEventi.ricaricaFase(true); }, 'ricarica');
     pianifica(T.prontaVuota, () => { if (st.caricatore > 0) { st.caricatore--; st.camera = 1; } A.ricarica = false; G.effetti.fase = ''; }, 'ricarica');
   } else {
     pianifica(T.pronta, () => { A.ricarica = false; G.effetti.fase = ''; }, 'ricarica');
@@ -312,6 +314,7 @@ function lanciaGranata() {
   if (G.inventario.granate <= 0) { parla('Niente granate.', 1); return; }
   G.inventario.granate--;
   G.occupatoFino = G.tempo + 0.9;
+  if (typeof PadEventi !== 'undefined') PadEventi.granata();
   const [fx, fz] = avanti(G.rotta), d = 14;
   const gx = G.x + fx * d, gz = G.z + fz * d;
   suona('grilletto_vuoto', { gain: 0.5, rate: 0.7 }); // spoletta
@@ -325,6 +328,7 @@ function lanciaGranata() {
 }
 
 function esplosione(x, z, raggio, danno) {
+  if (typeof PadEventi !== 'undefined') PadEventi.esplosione(x, z);
   if (typeof vibra === 'function' && Math.hypot(x - G.x, z - G.z) < 20) vibra(140);
   suonaInPunto('esplosione', x, z, { gain: 1.6, riverbero: 1.2, ref: 4 });
   G.effetti.esplosioni.push({ x, z, t: 0 });

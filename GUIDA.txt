@@ -481,3 +481,38 @@ Il narratore annuncia: primo sangue, doppia e tripla eliminazione, inarrestabile
 cinque, fuori dalla zona, vita bassa, rianimato, munizioni finite, arma delle forze speciali, cecchino, nascosto nel
 cespuglio, dentro una casa, atterraggio caldo, e "così vicino alla vittoria" quando arrivi secondo.
 (Finché le voci nuove non sono registrate, il narratore usa la voce del computer e i soldati le frasi che hanno già.)
+
+CONTROLLER DELLA PLAYSTATION 5 (DualSense)
+Si collega al Mac col cavo USB o in Bluetooth. I tasti funzionano in tutti i browser; grilletti adattivi, vibrazioni
+separate, luce, lucine e giroscopio solo in Chrome. In Chrome, la prima volta: menù, voce "Collega il controller
+PlayStation", poi nella finestrella di Chrome scegli il controller e conferma. Le volte dopo si ricollega da solo.
+TASTI
+- Levetta sinistra: cammina. Spinta poco = passo felpato (lento, passi quasi muti); tutta = cammino. L3 = corsa.
+- Levetta destra: gira lo sguardo (più lenta nel mirino). + e - sulla tastiera cambiano la velocità.
+- R2 spara (tenuto, raffica). L2 mirino, con l'aggancio sul nemico che senti.
+- R1 / L1: arma successiva / precedente. Triangolo: piccone.
+- Quadrato: ricarica; tenuto mezzo secondo: apri cassa o rianima.
+- Cerchio: modalità costruzione (R2 muro, L2 rampa, R1 scatola, L1 trappola). Cerchio di nuovo o triangolo: armi.
+- Croce: ascolta (sonar). Sul bus: lanciati. Nell'allenamento: va avanti (il cerchio ripete).
+- R3: girati verso il nemico che senti.
+- Frecce: su cura, giù piastra, sinistra granata, destra radar.
+- Touchpad (premuto): la situazione. Create: dov'è la zona. Options: pausa (croce riprende, cerchio menù).
+- Nei menù: levetta o frecce per scorrere, croce sceglie, cerchio torna indietro. A fine partita: croce rivincita.
+COSA SENTI NEL GRILLETTO DESTRO (R2)
+- Pistola: scatto corto e secco. Fucile a pompa: duro, si rompe di colpo; finché la pompa non riarma resta bloccato.
+- Fucile d'assalto e mitraglietta: resistenza leggera; mentre spari il grilletto batte contro il dito.
+- Fucile di precisione: corsa lunga e pesante. Piccone: resistenza a metà.
+- Arma scarica o in ricarica: grilletto molle e vuoto. In costruzione: uno scatto leggero.
+- L2: resistenza morbida quando entri nel mirino.
+COSA SENTI NELLE MANI
+- Rinculo a ogni colpo, diverso per arma; nella raffica cresce colpo dopo colpo.
+- Colpito da sinistra vibra la sinistra, da destra la destra; alla testa un colpo secco su tutte e due; il giubbotto
+  che prende il colpo è più leggero e secco.
+- Esplosioni: tutto il controller trema, più forte se vicine e dal lato giusto.
+- Passi di un nemico entro 9 metri: un tocco leggerissimo dal lato da cui arriva.
+- Nemico colpito: un tic, più forte alla testa. Eliminazione: doppio colpo.
+- Ricarica: un tic per lo sgancio, uno per il caricatore, uno per il carrello; la pompa avanti e indietro.
+- Bus: il motore; caduta: il vento; atterraggio: un tonfo. Cassa, costruzioni, granata, cura: piccoli segnali.
+- Vita sotto 30 o a terra: il battito del cuore, più veloce se peggiori.
+LUCE: verde vita alta, gialla a metà, rossa bassa, rossa lampeggiante a terra, blu sul bus. Le cinque lucine
+in basso sono la vita a tacche. GIROSCOPIO: mentre miri con L2, girare un po' il controller corregge la mira.

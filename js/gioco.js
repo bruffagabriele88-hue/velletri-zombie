@@ -32,7 +32,7 @@ function eseguiEventi() {
 
 // ---------------------------------------------------------------- menù (voce + tastiera)
 const MENU = {
-  menu: { titolo: 'Menù', voci: [['battaglia', 'Battaglia reale contro i bot: da solo o a squadre'], ['brete', 'Battaglia reale in rete con gli amici: i bot prendono i posti vuoti'], ['allenamento', 'Allenamento: ripassa tutti i comandi, uno alla volta'], ['orecchie', "Test delle orecchie: scegli l'audio 3D più preciso per te"]] },
+  menu: { titolo: 'Menù', voci: [['battaglia', 'Battaglia reale contro i bot: da solo o a squadre'], ['brete', 'Battaglia reale in rete con gli amici: i bot prendono i posti vuoti'], ['allenamento', 'Allenamento: ripassa tutti i comandi, uno alla volta'], ['orecchie', "Test delle orecchie: scegli l'audio 3D più preciso per te"], ['controller', 'Collega il controller PlayStation: grilletti adattivi e vibrazioni (serve Chrome)']] },
   difficolta: { titolo: 'Difficoltà', voci: [['facile', 'Facile: sette avversari, meno precisi, mira molto assistita'], ['normale', 'Normale: undici avversari'], ['difficile', 'Difficile: avversari più svelti e precisi, poca assistenza']] },
   lancio: { titolo: 'Dove vuoi atterrare? Ti avviso io quando lanciarti.', voci: [['piazza', 'Piazza, al centro: tanti forzieri, tanta gente'], ['campanile', 'Campanile, a nord'], ['fontana', 'Fontana, a est'], ['canile', 'Canile, a sud'], ['bosco', 'Bosco, a ovest']] },
   squadre: { titolo: 'Come giochi?', voci: [['1', 'Da solo, tutti contro tutti'], ['2', 'In coppia: tu e un compagno'], ['4', 'Squadre da quattro: tu e tre compagni']] },
@@ -66,6 +66,7 @@ function confermaMenu() {
     else if (id === 'brete') apriMenu('brete');
     else if (id === 'allenamento') tutorialAvvia();
     else if (id === 'orecchie') testOrecchieAvvia();
+    else if (id === 'controller') collegaDualSense();
   } else if (G.stato === 'squadre') {
     B.squadre = +id; apriMenu('lancio');
   } else if (G.stato === 'lancio') {
@@ -159,6 +160,7 @@ function feriscimi(danno, proiettile = false) {
     const assorbito = Math.min(G.scudo, danno);
     G.scudo -= assorbito; danno -= assorbito;
     suona('scudo_colpo', { gain: 0.7 });
+    if (typeof PadEventi !== 'undefined') PadEventi.scudo();
     if (G.scudo <= 0) { if (G.modalita === 'battaglia') annuncio('giubbotto', 'Giubbotto distrutto.', 1); else parla('giubbotto rotto', 1); }
     if (danno <= 0) return;
   }
@@ -169,6 +171,7 @@ function feriscimi(danno, proiettile = false) {
   suona(scegli(['dolore1', 'dolore2', 'dolore3']), { gain: 0.7, rate: caso(0.95, 1.05) });
   if (proiettile) suona('colpo_corpo', { gain: 0.7, rate: 1.2 });
   if (typeof vibra === 'function') vibra(proiettile ? 70 : 40);
+  if (typeof PadEventi !== 'undefined') { const k = G.modalita === 'battaglia' && B.ultimoAggressore && B.ultimoAggressore !== 'io' ? posDi(B.ultimoAggressore) : null; PadEventi.colpito(danno, k && k[0], k && k[1]); }
   if (G.vita <= 0) { G.vita = 0; morte(); return; }
   for (const soglia of [75, 50, 25]) if (prima > soglia && G.vita <= soglia) { if (soglia === 25 && G.modalita === 'battaglia') annuncio('vita_bassa', 'Vita bassa. Trova un riparo e curati.', 1); else parla(`vita ${Math.round(G.vita)}`, 1); break; }
 }
@@ -181,6 +184,7 @@ function cura() {
   if (!usa) { parla('Niente per curarti.', 1); return; }
   inv[usa]--;
   const tempo = usa === 'kit' ? 2.5 : 1.5;
+  if (typeof PadEventi !== 'undefined') PadEventi.cura();
   parla(usa === 'kit' ? 'Kit medico.' : 'Benda.', 1);
   G.occupatoFino = G.tempo + tempo;   // mentre mi curo sono vulnerabile
   suona('raccogli', { gain: 0.6 });
@@ -214,10 +218,10 @@ const VEL_PASSO = 1.5, VEL_CORSA = 3.3;
 let prossimoMioPasso = 0, piedeMio = 0;
 function passiMiei(corsa) {
   if (G.tempo < prossimoMioPasso) return;
-  prossimoMioPasso = G.tempo + (corsa ? 0.33 : 0.55) * (G.modalita === 'battaglia' ? 0.75 : 1);
+  prossimoMioPasso = G.tempo + (corsa ? 0.33 : G.felpato ? 0.8 : 0.55) * (G.modalita === 'battaglia' ? 0.75 : 1);
   // nelle arene i miei passi si sentono chiari, come in Fortnite
   const k = mixEssenziale() ? 2.2 : 1;
-  const P = passoSulTerreno(`io_passo${1 + (piedeMio++ % 4)}`, G.x, G.z, G.livello, { gain: (corsa ? 0.3 : 0.2) * k, rate: caso(0.95, 1.05) });
+  const P = passoSulTerreno(`io_passo${1 + (piedeMio++ % 4)}`, G.x, G.z, G.livello, { gain: (corsa ? 0.3 : G.felpato ? 0.07 : 0.2) * k, rate: caso(0.95, 1.05) }); // felpato: passi appena udibili
   suona(P.nome, P.opz);
   if (P.legno) suona('legno_colpito', { gain: 0.15, rate: caso(1.5, 1.8) }); // sui muri e sulle rampe i passi suonano di legno
 }
@@ -589,12 +593,15 @@ function muoviLibero(dt, cx, cz, limite, bloccato) {
   if (G.tasti.KeyS || G.tasti.ArrowDown) f -= 1;
   if (G.tasti.KeyD) l += 1;
   if (G.tasti.KeyA) l -= 1;
+  let quanto = 1, felpato = false;
+  if (!f && !l && G.leva) { f = G.leva.f; l = G.leva.l; quanto = G.leva.forza; felpato = quanto < 0.55 && !G.leva.corsa; }
+  G.felpato = felpato;
   G.inMovimento = false;
   const strisciando = G.modalita === 'battaglia' && B.aTerra;
   if (!(f || l) || bloccato || (G.tempo < G.occupatoFino && !strisciando)) return 0;
-  let corsa = G.tasti.ShiftLeft || G.tasti.ShiftRight; const rapido = G.modalita === 'battaglia';
+  let corsa = G.tasti.ShiftLeft || G.tasti.ShiftRight || !!(G.leva && G.leva.corsa); const rapido = G.modalita === 'battaglia';
   if (corsa && G.mira) mira(false);
-  const v = (corsa ? (rapido ? 5.4 : 3.4) : (rapido ? 3.3 : 1.7)) * (G.velocitaExtra || 1) * (G.mira ? 0.5 : 1) / Math.hypot(f, l) * dt;
+  const v = (corsa ? (rapido ? 5.4 : 3.4) : (rapido ? 3.3 : 1.7)) * (G.velocitaExtra || 1) * (G.mira ? 0.5 : 1) * (felpato ? 0.42 : quanto < 1 ? 0.6 + 0.4 * quanto : 1) / Math.hypot(f, l) * dt;
   const [fx, fz] = avanti(G.rotta), [rx, rz] = destraDi(G.rotta), px = G.x, pz = G.z;
   G.x += (fx * f + rx * l) * v; G.z += (fz * f + rz * l) * v;
   if (typeof bloccoCase === 'function') bloccoCase(px, pz);
