@@ -526,3 +526,9 @@ RAFFICA SENZA BLOCCHI
 Con le orecchie misurate attive, la raffica creava decine di suoni nello spazio al secondo e il gioco si bloccava anche
 per secondi. Ora echi, bossoli, rimbalzi e code degli spari usano il sistema leggero del browser; le orecchie misurate
 restano per i soldati, i loro passi e spari, il sonar, le casse, le granate e le esplosioni.
+
+CARICAMENTO PIÙ VELOCE
+I suoni ora sono compressi: da 157 a 30 MB (suoni brevi e voci in MP3, suoni in loop in FLAC senza perdita).
+Hanno una versione loro, quindi gli aggiornamenti del gioco non li fanno più riscaricare.
+Dopo il primo caricamento suoni e grafica restano salvati nel browser: le volte dopo il gioco parte molto prima.
+(Per rifare i file compressi dopo aver cambiato un suono: python3 comprimi_suoni.py, e aumentare SUONI_VER in js/audio.js.)

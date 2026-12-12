@@ -6,6 +6,9 @@ const Audio3D = {
   ascoltatore: { x: 0, z: 0, rotta: 0 },
 };
 
+// versione dei suoni: si cambia solo quando cambiano i file dei suoni (non a ogni aggiornamento del gioco)
+const SUONI_VER = 1;
+const SUONI_LOOP = new Set(['ambiente', 'battito', 'zona', 'bus_motore', 'bus_strada', 'paracadute', 'vento_caduta', 'vento_forte', 'fontana']);
 const ELENCO_SUONI = [
   'bus_motore', 'bus_strada', 'porta_bus', 'vento_caduta', 'vento_forte', 'paracadute',
   'sparo', 'sparo2', 'sparo3', 'ak_sparo3', 'ak_sparo4', 'bossolo', 'grilletto_vuoto', 'sgancio', 'caricatore_cade', 'inserimento', 'carrello',
@@ -126,19 +129,19 @@ async function inizializzaAudio(avanzamento) {
   Object.assign(A.buf, creaSuoniDuello(ctx));
   if (typeof creaSuoniRealismo === 'function') Object.assign(A.buf, creaSuoniRealismo(ctx));
   let fatti = 0;
-  // sul telefono il rumore d'ambiente (52 MB) arriva in una versione compressa da mezzo megabyte
-  const leggero = n => typeof TOCCO !== 'undefined' && TOCCO && n === 'ambiente';
-  await caricaInGruppi(ELENCO_SUONI.map(nome => [nome, leggero(nome) ? 'suoni/mobile/ambiente.mp3?v=58' : `suoni/${nome}.wav?v=58`]), () => { fatti++; if (avanzamento) avanzamento(fatti / ELENCO_SUONI.length); });
+  // suoni compressi (suoni/c, vedi comprimi_suoni.py): brevi in MP3, in loop in FLAC. Hanno una versione loro (SUONI_VER),
+  // che cambia solo quando cambiano i suoni: aggiornando il gioco non si riscaricano.
+  await caricaInGruppi(ELENCO_SUONI.map(nome => [nome, `suoni/c/${nome}.${SUONI_LOOP.has(nome) ? 'flac' : 'mp3'}?s=${SUONI_VER}`]), () => { fatti++; if (avanzamento) avanzamento(fatti / ELENCO_SUONI.length); });
   // frasi dei nemici: voce -> categoria -> elenco di suoni
   try {
-    A.voci = await (await fetch('suoni/voci/elenco.json?v=58')).json();
+    A.voci = await (await fetch(`suoni/voci/elenco.json?s=${SUONI_VER}`)).json();
     const nomi = Object.values(A.voci).flatMap(c => Object.values(c).flat());
-    await caricaInGruppi(nomi.map(nome => [nome, `suoni/voci/${nome}.wav?v=58`]));
+    await caricaInGruppi(nomi.map(nome => [nome, `suoni/c/voci/${nome}.mp3?s=${SUONI_VER}`]));
   } catch (e) { console.error('voci non caricate', e); A.voci = {}; }
   // il menù letto dal narratore: file piccoli, si caricano subito (se mancano, legge la voce del computer)
   try {
-    const menu = await (await fetch('suoni/voci/menu/elenco.json?v=58')).json();
-    await caricaInGruppi(menu.map(n => ['menu_' + n, `suoni/voci/menu/menu_${n}.mp3?v=58`]));
+    const menu = await (await fetch(`suoni/voci/menu/elenco.json?s=${SUONI_VER}`)).json();
+    await caricaInGruppi(menu.map(n => ['menu_' + n, `suoni/voci/menu/menu_${n}.mp3?s=${SUONI_VER}`]));
   } catch (e) { /* il menù lo legge il computer */ }
   try {
     const scelta = localStorage.getItem('vz_orecchie');
@@ -176,8 +179,8 @@ const Orecchie = { scelta: 'browser', dati: {}, meta: null, sorgenti: new Set() 
 async function caricaOrecchie(nome) {
   if (Orecchie.dati[nome]) return Orecchie.dati[nome];
   const ctx = Audio3D.ctx;
-  if (!Orecchie.meta) Orecchie.meta = await (await fetch('suoni/orecchie/elenco.json?v=58')).json();
-  const M = Orecchie.meta, grezzi = new Float32Array(await (await fetch(`suoni/orecchie/${nome}.bin?v=58`)).arrayBuffer());
+  if (!Orecchie.meta) Orecchie.meta = await (await fetch(`suoni/orecchie/elenco.json?s=${SUONI_VER}`)).json();
+  const M = Orecchie.meta, grezzi = new Float32Array(await (await fetch(`suoni/orecchie/${nome}.bin?s=${SUONI_VER}`)).arrayBuffer());
   const nAz = 360 / M.passoAz, rapporto = ctx.sampleRate / 48000, n = Math.round(M.n * rapporto), buf = [];
   for (let e = 0; e < M.el.length; e++) for (let a = 0; a < nAz; a++) {
     const b = ctx.createBuffer(2, n, ctx.sampleRate);

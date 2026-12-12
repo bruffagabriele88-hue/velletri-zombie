@@ -25,7 +25,7 @@ async function testOrecchieAvvia() {
   G.stato = 'caricamento'; aggiornaPannello();
   parla('Preparo il test delle orecchie.', 2);
   try {
-    if (!Orecchie.meta) Orecchie.meta = await (await fetch('suoni/orecchie/elenco.json?v=42')).json();
+    if (!Orecchie.meta) Orecchie.meta = await (await fetch(`suoni/orecchie/elenco.json?s=${SUONI_VER}`)).json();
     for (const n of Orecchie.meta.soggetti) await caricaOrecchie(n);
   } catch (e) { console.error(e); parla('Non riesco a caricare le orecchie. Riprova più tardi.', 2); apriMenu('menu'); return; }
   const T = TestOrecchie;

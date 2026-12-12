@@ -44,17 +44,21 @@
     </p>
   </div>
 </div>
-<script src="js/base.js?v=58"></script>
-<script src="js/audio.js?v=58"></script>
-<script src="js/voce.js?v=58"></script>
-<script src="js/mappa.js?v=58"></script>
-<script src="js/armi.js?v=58"></script>
-<script src="js/nemici.js?v=58"></script>
-<script src="js/costruzioni.js?v=58"></script>
-<script src="js/grafica.js?v=58"></script>
-<script src="js/duello.js?v=58"></script>
-<script src="js/tutorial.js?v=58"></script>
-<script src="js/orecchie.js?v=58"></script>
+<script>
+  // suoni e grafica restano salvati nel browser dopo la prima volta (sw.js)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+<script src="js/base.js?v=59"></script>
+<script src="js/audio.js?v=59"></script>
+<script src="js/voce.js?v=59"></script>
+<script src="js/mappa.js?v=59"></script>
+<script src="js/armi.js?v=59"></script>
+<script src="js/nemici.js?v=59"></script>
+<script src="js/costruzioni.js?v=59"></script>
+<script src="js/grafica.js?v=59"></script>
+<script src="js/duello.js?v=59"></script>
+<script src="js/tutorial.js?v=59"></script>
+<script src="js/orecchie.js?v=59"></script>
 <script src="js/vendor/three.min.js"></script>
 <script src="js/vendor/RGBELoader.js"></script>
 <script src="js/vendor/GLTFLoader.js"></script>
@@ -66,12 +70,12 @@
 <script src="js/vendor/RenderPass.js"></script>
 <script src="js/vendor/ShaderPass.js"></script>
 <script src="js/vendor/UnrealBloomPass.js"></script>
-<script src="js/battaglia.js?v=58"></script>
-<script src="js/battaglia_rete.js?v=58"></script>
-<script src="js/realismo.js?v=58"></script>
-<script src="js/grafica3d.js?v=58"></script>
-<script src="js/gioco.js?v=58"></script>
-<script src="js/tocco.js?v=58"></script>
-<script src="js/controller.js?v=58"></script>
+<script src="js/battaglia.js?v=59"></script>
+<script src="js/battaglia_rete.js?v=59"></script>
+<script src="js/realismo.js?v=59"></script>
+<script src="js/grafica3d.js?v=59"></script>
+<script src="js/gioco.js?v=59"></script>
+<script src="js/tocco.js?v=59"></script>
+<script src="js/controller.js?v=59"></script>
 </body>
 </html>
