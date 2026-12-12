@@ -516,3 +516,13 @@ COSA SENTI NELLE MANI
 - Vita sotto 30 o a terra: il battito del cuore, più veloce se peggiori.
 LUCE: verde vita alta, gialla a metà, rossa bassa, rossa lampeggiante a terra, blu sul bus. Le cinque lucine
 in basso sono la vita a tacche. GIROSCOPIO: mentre miri con L2, girare un po' il controller corregge la mira.
+
+LISTA DEI COMANDI NEL GIOCO
+Nel menù principale c'è la voce "Comandi": due elenchi, tastiera e controller. Si scorre un comando alla volta con le
+frecce (o la levetta), la voce lo legge; Invio lo rilegge; Esc (o cerchio) torna indietro.
+In partita: F1 apre la lista dei comandi e mette in pausa; col controller, in pausa, il triangolo. Esc torna alla partita.
+
+RAFFICA SENZA BLOCCHI
+Con le orecchie misurate attive, la raffica creava decine di suoni nello spazio al secondo e il gioco si bloccava anche
+per secondi. Ora echi, bossoli, rimbalzi e code degli spari usano il sistema leggero del browser; le orecchie misurate
+restano per i soldati, i loro passi e spari, il sonar, le casse, le granate e le esplosioni.

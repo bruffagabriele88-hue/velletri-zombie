@@ -128,17 +128,17 @@ async function inizializzaAudio(avanzamento) {
   let fatti = 0;
   // sul telefono il rumore d'ambiente (52 MB) arriva in una versione compressa da mezzo megabyte
   const leggero = n => typeof TOCCO !== 'undefined' && TOCCO && n === 'ambiente';
-  await caricaInGruppi(ELENCO_SUONI.map(nome => [nome, leggero(nome) ? 'suoni/mobile/ambiente.mp3?v=56' : `suoni/${nome}.wav?v=56`]), () => { fatti++; if (avanzamento) avanzamento(fatti / ELENCO_SUONI.length); });
+  await caricaInGruppi(ELENCO_SUONI.map(nome => [nome, leggero(nome) ? 'suoni/mobile/ambiente.mp3?v=58' : `suoni/${nome}.wav?v=58`]), () => { fatti++; if (avanzamento) avanzamento(fatti / ELENCO_SUONI.length); });
   // frasi dei nemici: voce -> categoria -> elenco di suoni
   try {
-    A.voci = await (await fetch('suoni/voci/elenco.json?v=56')).json();
+    A.voci = await (await fetch('suoni/voci/elenco.json?v=58')).json();
     const nomi = Object.values(A.voci).flatMap(c => Object.values(c).flat());
-    await caricaInGruppi(nomi.map(nome => [nome, `suoni/voci/${nome}.wav?v=56`]));
+    await caricaInGruppi(nomi.map(nome => [nome, `suoni/voci/${nome}.wav?v=58`]));
   } catch (e) { console.error('voci non caricate', e); A.voci = {}; }
   // il menù letto dal narratore: file piccoli, si caricano subito (se mancano, legge la voce del computer)
   try {
-    const menu = await (await fetch('suoni/voci/menu/elenco.json?v=56')).json();
-    await caricaInGruppi(menu.map(n => ['menu_' + n, `suoni/voci/menu/menu_${n}.mp3?v=56`]));
+    const menu = await (await fetch('suoni/voci/menu/elenco.json?v=58')).json();
+    await caricaInGruppi(menu.map(n => ['menu_' + n, `suoni/voci/menu/menu_${n}.mp3?v=58`]));
   } catch (e) { /* il menù lo legge il computer */ }
   try {
     const scelta = localStorage.getItem('vz_orecchie');
@@ -152,6 +152,7 @@ function aggiornaAscoltatore(x, z, rotta) {
   const A = Audio3D, L = A.ctx.listener, t = A.ctx.currentTime;
   A.ascoltatore = { x, z, rotta };
   if (A.fisse) for (const s of A.fisse) indiziDalVivo(s);
+  Orecchie.cambiQui = 0;
   const ora = A.ctx.currentTime;
   for (const s of Orecchie.sorgenti) {
     if (s.moto) { const m = s.moto, k = lim((ora - m.t0) / m.durata, 0, 1); s.x = m.x1 + (m.x2 - m.x1) * k; s.z = m.z1 + (m.z2 - m.z1) * k; }
@@ -175,8 +176,8 @@ const Orecchie = { scelta: 'browser', dati: {}, meta: null, sorgenti: new Set() 
 async function caricaOrecchie(nome) {
   if (Orecchie.dati[nome]) return Orecchie.dati[nome];
   const ctx = Audio3D.ctx;
-  if (!Orecchie.meta) Orecchie.meta = await (await fetch('suoni/orecchie/elenco.json?v=56')).json();
-  const M = Orecchie.meta, grezzi = new Float32Array(await (await fetch(`suoni/orecchie/${nome}.bin?v=56`)).arrayBuffer());
+  if (!Orecchie.meta) Orecchie.meta = await (await fetch('suoni/orecchie/elenco.json?v=58')).json();
+  const M = Orecchie.meta, grezzi = new Float32Array(await (await fetch(`suoni/orecchie/${nome}.bin?v=58`)).arrayBuffer());
   const nAz = 360 / M.passoAz, rapporto = ctx.sampleRate / 48000, n = Math.round(M.n * rapporto), buf = [];
   for (let e = 0; e < M.el.length; e++) for (let a = 0; a < nAz; a++) {
     const b = ctx.createBuffer(2, n, ctx.sampleRate);
@@ -201,6 +202,8 @@ function aggiornaOrecchie(s, subito = false) {
   let iEl = 0; M.el.forEach((v, i) => { if (Math.abs(v - el) < Math.abs(M.el[iEl] - el)) iEl = i; });
   const idx = iEl * h.set.nAz + Math.round(az / M.passoAz) % h.set.nAz;
   if (idx === h.idx || (!subito && h.idx >= 0 && t < h.prossimo)) return;
+  if (!subito && h.idx >= 0 && Orecchie.cambiQui >= 6) return;   // al massimo sei filtri rifatti per fotogramma: gli altri al prossimo
+  Orecchie.cambiQui = (Orecchie.cambiQui || 0) + 1;
   const k = h.idx < 0 ? h.attivo : 1 - h.attivo, c = ctx.createConvolver();
   c.normalize = false; c.buffer = h.set.buf[idx];
   if (h.conv[k]) { try { h.conv[k].disconnect(); } catch (e) { /* già staccato */ } }
@@ -226,7 +229,8 @@ function creaSorgente(opz = {}) {
   // Le cuffie non lo fanno abbastanza, quindi lo rinforzo: dietro meno acuti e più "corpo" a 1000 Hz, davanti più presenza a 3500 Hz.
   const ombra = ctx.createBiquadFilter(); ombra.type = 'highshelf'; ombra.frequency.value = 4500; ombra.gain.value = 0;
   const banda = ctx.createBiquadFilter(); banda.type = 'peaking'; banda.frequency.value = 3500; banda.Q.value = 1.1; banda.gain.value = 0;
-  const modo = opz.orecchie !== undefined ? opz.orecchie : Orecchie.scelta, set = modo !== 'browser' && Orecchie.dati[modo];
+  // al massimo 40 suoni con le orecchie misurate insieme: oltre, il sistema leggero del browser
+  const modo = opz.orecchie !== undefined ? opz.orecchie : Orecchie.scelta, set = modo !== 'browser' && Orecchie.sorgenti.size < 40 && Orecchie.dati[modo];
   let uscitaSpaziale = panner, hrtf = null;
   if (set) {
     // orecchie misurate: due convolutori che si danno il cambio, poi il volume della distanza
@@ -307,7 +311,12 @@ function suona(nome, { dest, gain = 1, rate = 1, quando = 0, riverbero = 0, loop
 }
 
 // Suono una tantum in un punto del mondo
+// Suoni brevi nello spazio: col sistema leggero del browser. Le orecchie misurate costano un filtro nuovo per ogni suono,
+// e con la raffica (sparo, echi, bossoli, rimbalzi) erano decine al secondo: il gioco si bloccava anche per secondi.
+// Restano con le orecchie misurate i suoni in cui la direzione precisa conta davvero.
+const SUONI_PRECISI = new Set(['sonar', 'cassa_ping', 'luccichio', 'bip_granata', 'granata_rimbalzo', 'esplosione', 'porta', 'lancio']);
 function suonaInPunto(nome, x, z, opz = {}) {
+  if (opz.orecchie === undefined && !SUONI_PRECISI.has(nome)) opz = { ...opz, orecchie: 'browser' };
   const s = creaSorgente(opz);
   posiziona(s, x, opz.y ?? 0, z, true);
   const src = suona(nome, { ...opz, dest: s.ingresso });

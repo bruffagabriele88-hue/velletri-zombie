@@ -32,7 +32,10 @@ function eseguiEventi() {
 
 // ---------------------------------------------------------------- menù (voce + tastiera)
 const MENU = {
-  menu: { titolo: 'Menù', voci: [['battaglia', 'Battaglia reale contro i bot: da solo o a squadre'], ['brete', 'Battaglia reale in rete con gli amici: i bot prendono i posti vuoti'], ['allenamento', 'Allenamento: ripassa tutti i comandi, uno alla volta'], ['orecchie', "Test delle orecchie: scegli l'audio 3D più preciso per te"], ['controller', 'Collega il controller PlayStation: grilletti adattivi e vibrazioni (serve Chrome)']] },
+  comandi: { titolo: 'Comandi', voci: [['tastiera', 'Comandi da tastiera'], ['pad', 'Comandi col controller PlayStation']] },
+  comandiTastiera: { titolo: 'Comandi da tastiera. Frecce per scorrere, Esc per tornare', voci: [["t0", "W A S D: cammini. Maiuscolo tenuto: corri"], ["t1", "Frecce destra e sinistra, o il trackpad: ti giri"], ["t2", "X: ti giri di scatto all'indietro"], ["t3", "Clic, oppure Invio: spari. Tenuto: raffica"], ["t4", "C, oppure clic con due dita: mirino"], ["t5", "Opzione tenuto: la mira si aggancia al nemico che senti"], ["t6", "R: ricarichi"], ["t7", "Da 1 a 6: armi: 1 pistola, 2 fucile a pompa, 3 fucile d'assalto, 4 fucile di precisione, 5 piccone, 6 mitraglietta"], ["t8", "E: apri le casse, rianimi un compagno"], ["t9", "H: ti curi"], ["t10", "P: monti una piastra sul giubbotto"], ["t11", "Q: lanci una granata"], ["t12", "B tenuto: muri"], ["t13", "N tenuto: rampe"], ["t14", "T: scatola di muri intorno a te"], ["t15", "F: trappola"], ["t16", "L: radar"], ["t17", "Controllo, oppure zero: ascolti: un sonar da ogni nemico vicino"], ["t18", "Z: ti giri verso il nemico che senti"], ["t19", "Maiuscolo più Z: ti giri verso il forziere"], ["t20", "Spazio: la situazione"], ["t21", "O: dov'è la zona sicura"], ["t22", "V: la vita"], ["t23", "I, oppure Tab: l'inventario"], ["t24", "K: le costruzioni vicine"], ["t25", "Maiuscolo più C: arma e colpi"], ["t26", "F1: questa lista dei comandi"], ["t27", "G, Y, U: grafica, vento, musica"], ["t28", "Più e meno: sensibilità"], ["t29", "Esc: pausa. In pausa, M: menù"]] },
+  comandiPad: { titolo: 'Comandi col controller. Levetta per scorrere, cerchio per tornare', voci: [["p0", "Levetta sinistra: cammini. Spinta poco: passo felpato, silenzioso"], ["p1", "L3, premendo la levetta sinistra: corri"], ["p2", "Levetta destra: ti giri"], ["p3", "R2: spari. Tenuto: raffica"], ["p4", "L2: mirino, con la mira agganciata al nemico"], ["p5", "R1 e L1: arma successiva e precedente"], ["p6", "Quadrato: ricarichi. Tenuto mezzo secondo: apri le casse, rianimi"], ["p7", "Triangolo: piccone"], ["p8", "Cerchio: modalità costruzione: R2 muro, L2 rampa, R1 scatola, L1 trappola. Cerchio di nuovo: armi"], ["p9", "Croce: ascolti col sonar. Sul bus: ti lanci"], ["p10", "R3, premendo la levetta destra: ti giri verso il nemico che senti"], ["p11", "Freccia su: ti curi"], ["p12", "Freccia giù: piastra"], ["p13", "Freccia sinistra: granata"], ["p14", "Freccia destra: radar"], ["p15", "Touchpad, premuto: la situazione"], ["p16", "Create: dov'è la zona sicura"], ["p17", "Options: pausa. In pausa: croce riprende, cerchio menù, triangolo questa lista"], ["p18", "Nei menù: levetta o frecce scorrono, croce sceglie, cerchio torna indietro"]] },
+  menu: { titolo: 'Menù', voci: [['battaglia', 'Battaglia reale contro i bot: da solo o a squadre'], ['brete', 'Battaglia reale in rete con gli amici: i bot prendono i posti vuoti'], ['allenamento', 'Allenamento: ripassa tutti i comandi, uno alla volta'], ['orecchie', "Test delle orecchie: scegli l'audio 3D più preciso per te"], ['comandi', 'Comandi: la lista di tutti i tasti, tastiera e controller'], ['controller', 'Collega il controller PlayStation: grilletti adattivi e vibrazioni (serve Chrome)']] },
   difficolta: { titolo: 'Difficoltà', voci: [['facile', 'Facile: sette avversari, meno precisi, mira molto assistita'], ['normale', 'Normale: undici avversari'], ['difficile', 'Difficile: avversari più svelti e precisi, poca assistenza']] },
   lancio: { titolo: 'Dove vuoi atterrare? Ti avviso io quando lanciarti.', voci: [['piazza', 'Piazza, al centro: tanti forzieri, tanta gente'], ['campanile', 'Campanile, a nord'], ['fontana', 'Fontana, a est'], ['canile', 'Canile, a sud'], ['bosco', 'Bosco, a ovest']] },
   squadre: { titolo: 'Come giochi?', voci: [['1', 'Da solo, tutti contro tutti'], ['2', 'In coppia: tu e un compagno'], ['4', 'Squadre da quattro: tu e tre compagni']] },
@@ -58,8 +61,20 @@ function muoviMenu(d) {
   annunciaCatena([`menu_${G.stato}_${m.voci[sceltaMenu][0]}`], m.voci[sceltaMenu][1], 1);
   aggiornaPannello();
 }
+// La lista dei comandi: dal menù principale o in partita (F1, o triangolo in pausa col controller). Esc torna da dove ero.
+let comandiDa = 'menu';
+function apriComandi(da) {
+  comandiDa = da;
+  if (da === 'gioco') { G.pausa = true; G.tasti = {}; if (G.arsenale) G.arsenale.grilletto = false; }
+  apriMenu(typeof Pad !== 'undefined' && Pad.attivo ? 'comandiPad' : 'comandi');
+}
+function chiudiComandi() {
+  if (comandiDa === 'gioco') { G.stato = 'gioco'; G.pausa = true; aggiornaPannello(); parla('Pausa. Invio per riprendere.', 1); }
+  else apriMenu('menu');
+}
 function confermaMenu() {
   const id = MENU[G.stato].voci[sceltaMenu][0];
+  if (G.stato === 'comandiTastiera' || G.stato === 'comandiPad') { muoviMenu(0); return; }  // Invio rilegge il comando
   suona('tic2', { gain: 0.5 });
   if (G.stato === 'menu') {
     if (id === 'battaglia') apriMenu('squadre');
@@ -67,6 +82,9 @@ function confermaMenu() {
     else if (id === 'allenamento') tutorialAvvia();
     else if (id === 'orecchie') testOrecchieAvvia();
     else if (id === 'controller') collegaDualSense();
+    else if (id === 'comandi') apriComandi('menu');
+  } else if (G.stato === 'comandi') {
+    apriMenu(id === 'pad' ? 'comandiPad' : 'comandiTastiera');
   } else if (G.stato === 'squadre') {
     B.squadre = +id; apriMenu('lancio');
   } else if (G.stato === 'lancio') {
@@ -397,6 +415,7 @@ document.addEventListener('keydown', e => {
     if (c === 'ArrowDown' || c === 'KeyS') muoviMenu(1);
     else if (c === 'ArrowUp' || c === 'KeyW') muoviMenu(-1);
     else if (k === 'Enter') confermaMenu();
+    else if (k === 'Escape' && /^comandi/.test(G.stato)) { if (G.stato !== 'comandi' && comandiDa === 'menu') apriMenu('comandi'); else chiudiComandi(); }
     else if (k === 'Escape' && G.stato !== 'menu') apriMenu('menu');
     return;
   }
@@ -424,6 +443,7 @@ document.addEventListener('keydown', e => {
     else if (k === 'Enter') { agganciaPuntatore(); G.pausa = false; aggiornaPannello(); parla('Via.', 1); }
     return;
   }
+  if (c === 'F1') { e.preventDefault(); apriComandi('gioco'); return; }
   if (e.repeat && !c.startsWith('Arrow') && !['KeyW', 'KeyS', 'KeyA', 'KeyD'].includes(c)) return;
   if (G.modalita === 'battaglia') {
     if (B.tutorial && tutorialTasto(c, e)) return;

@@ -247,7 +247,7 @@ function leggiPad(dt) {
     if (giu(14) || levaSx) padPremi('ArrowLeft', 'ArrowLeft');
     if (giu(15) || levaDx) padPremi('ArrowRight', 'ArrowRight');
     if (G.stato === 'testOrecchie') { if (giu(0) || giu(17)) padPremi('Space', ' '); if (giu(1)) padPremi('Escape', 'Escape'); }
-    else if (G.stato === 'gioco' && G.pausa) { if (giu(0) || giu(9)) { G.pausa = false; aggiornaPannello(); parla('Via.', 1); } if (giu(1)) padPremi('KeyM', 'm'); }
+    else if (G.stato === 'gioco' && G.pausa) { if (giu(0) || giu(9)) { G.pausa = false; aggiornaPannello(); parla('Via.', 1); } if (giu(1)) padPremi('KeyM', 'm'); if (giu(3)) apriComandi('gioco'); }
     else if (G.stato === 'morto') { if (giu(0)) padPremi('Enter', 'Enter'); if (giu(1) || giu(9)) padPremi('KeyM', 'm'); }
     else if (G.stato === 'attesa') { if (giu(0)) padPremi('Enter', 'Enter'); if (giu(3)) padPremi('Space', ' '); if (giu(1)) padPremi('Escape', 'Escape'); }
     else if (G.stato === 'inizio') { if (giu(0)) padPremi('Enter', 'Enter'); }
